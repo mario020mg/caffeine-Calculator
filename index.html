@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Inteligente de Cafeína</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #fef3c7 0%, #fed7aa 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 32px;
+            margin-bottom: 24px;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        h1 {
+            font-size: 28px;
+            color: #1f2937;
+        }
+
+        h2 {
+            font-size: 24px;
+            color: #1f2937;
+            margin-bottom: 16px;
+        }
+
+        h3 {
+            font-size: 18px;
+            color: #1f2937;
+            margin-bottom: 12px;
+        }
+
+        .description {
+            color: #6b7280;
+            margin-bottom: 32px;
+            line-height: 1.6;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        input[type="number"],
+        input[type="time"] {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #d97706;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 24px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .btn-option {
+            padding: 16px;
+            border: 2px solid #d1d5db;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .btn-option:hover {
+            border-color: #fbbf24;
+        }
+
+        .btn-option.active {
+            border-color: #d97706;
+            background: #fef3c7;
+        }
+
+        .btn-option .title {
+            font-weight: 600;
+            margin-top: 8px;
+        }
+
+        .btn-option .subtitle {
+            font-size: 12px;
+            color: #6b7280;
+            margin-top: 4px;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 16px;
+            background: #d97706;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-primary:hover {
+            background: #b45309;
+        }
+
+        .btn-success {
+            background: #059669;
+        }
+
+        .btn-success:hover {
+            background: #047857;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .result-card {
+            padding: 24px;
+            border-radius: 12px;
+        }
+
+        .result-card.amber {
+            background: linear-gradient(135deg, #fef3c7 0%, #fed7aa 100%);
+        }
+
+        .result-card.blue {
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+        }
+
+        .result-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #6b7280;
+            margin-bottom: 8px;
+        }
+
+        .result-value {
+            font-size: 36px;
+            font-weight: 700;
+            color: #92400e;
+            margin-bottom: 8px;
+        }
+
+        .result-card.blue .result-value {
+            color: #1e40af;
+        }
+
+        .result-subtitle {
+            font-size: 14px;
+            color: #374151;
+        }
+
+        .alert {
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+            border: 2px solid;
+        }
+
+        .alert-yellow {
+            background: #fef3c7;
+            border-color: #fcd34d;
+            color: #92400e;
+        }
+
+        .alert-red {
+            background: #fee2e2;
+            border-color: #fca5a5;
+            color: #991b1b;
+        }
+
+        .alert-green {
+            background: #d1fae5;
+            border-color: #6ee7b7;
+            color: #065f46;
+        }
+
+        .alert-purple {
+            background: #f3e8ff;
+            border-color: #c084fc;
+            color: #6b21a8;
+        }
+
+        .alert-blue {
+            background: #dbeafe;
+            border-color: #93c5fd;
+            color: #1e40af;
+        }
+
+        .window-box {
+            padding: 24px;
+            border-radius: 12px;
+            border: 2px solid;
+            margin-bottom: 24px;
+        }
+
+        .window-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .window-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .icon-circle {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .icon-green { background: #10b981; }
+        .icon-amber { background: #f59e0b; }
+        .icon-red { background: #ef4444; }
+
+        .timeline {
+            background: #f9fafb;
+            padding: 24px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+        }
+
+        .timeline-item {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .timeline-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .timeline-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-top: 8px;
+            flex-shrink: 0;
+        }
+
+        .dose-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fef3c7;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        .btn-delete {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn-delete:hover {
+            background: #dc2626;
+        }
+
+        .chart-container {
+            background: #f9fafb;
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+        }
+
+        .custom-dose-form {
+            background: #fef3c7;
+            border: 2px solid #fcd34d;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+
+        .custom-dose-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 16px;
+            align-items: end;
+        }
+
+        @media (max-width: 768px) {
+            .custom-dose-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .button-group {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        ul li {
+            padding: 4px 0;
+        }
+
+        ul li:before {
+            content: "• ";
+            color: #1e40af;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="header">
+                <svg width="40" height="40" fill="none" stroke="#d97706" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+                </svg>
+                <h1>Calculadora Inteligente de Cafeína</h1>
+            </div>
+
+            <p class="description">
+                Calcula la dosis óptima de cafeína y recibe una ventana de tiempo personalizada según tu rutina de sueño. 
+                Dosis más altas requieren tomarse más temprano en el día.
+            </p>
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Hora habitual de despertar</label>
+                    <input type="time" id="wakeTime" value="07:00">
+                </div>
+                <div class="form-group">
+                    <label>Hora habitual de dormir</label>
+                    <input type="time" id="sleepTime" value="23:00">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Tu peso (kg)</label>
+                <input type="number" id="weight" value="70" min="40" max="150">
+            </div>
+
+            <div class="form-group">
+                <label>Objetivo</label>
+                <div class="button-group">
+                    <div class="btn-option" data-goal="moderate">
+                        <svg width="24" height="24" fill="none" stroke="#d97706" viewBox="0 0 24 24" style="margin: 0 auto">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                        </svg>
+                        <div class="title">Alerta Moderada</div>
+                        <div class="subtitle">Energía diaria</div>
+                    </div>
+                    <div class="btn-option active" data-goal="cognitive">
+                        <svg width="24" height="24" fill="none" stroke="#d97706" viewBox="0 0 24 24" style="margin: 0 auto">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                        </svg>
+                        <div class="title">Rendimiento Cognitivo</div>
+                        <div class="subtitle">Estudio/Trabajo</div>
+                    </div>
+                    <div class="btn-option" data-goal="sport">
+                        <svg width="24" height="24" fill="none" stroke="#d97706" viewBox="0 0 24 24" style="margin: 0 auto">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"/>
+                        </svg>
+                        <div class="title">Rendimiento Deportivo</div>
+                        <div class="subtitle">Ejercicio físico</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Tolerancia a la cafeína</label>
+                <div class="grid-3">
+                    <div class="btn-option" data-tolerance="low">
+                        <div class="title">Baja</div>
+                        <div class="subtitle">Poco consumo</div>
+                    </div>
+                    <div class="btn-option active" data-tolerance="medium">
+                        <div class="title">Media</div>
+                        <div class="subtitle">Consumo regular</div>
+                    </div>
+                    <div class="btn-option" data-tolerance="high">
+                        <div class="title">Alta</div>
+                        <div class="subtitle">Consumo frecuente</div>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn-primary" onclick="calculateCaffeine()">Calcular Ventana Óptima</button>
+        </div>
+
+        <div id="results" class="hidden">
+            <div class="card">
+                <h2>Tu Ventana de Consumo Personalizada</h2>
+
+                <div id="limitAlert" class="alert alert-yellow hidden">
+                    <strong>Límite de seguridad aplicado</strong><br>
+                    La dosis calculada supera el límite diario recomendado. Se ha ajustado a 400mg según las recomendaciones de la EFSA.
+                </div>
+
+                <div class="result-grid">
+                    <div class="result-card amber">
+                        <div class="result-label">Dosis Recomendada</div>
+                        <div class="result-value" id="doseAmount">0 mg</div>
+                        <div class="result-subtitle" id="doseEquivalent">≈ 0 tazas de café</div>
+                        <div class="result-subtitle" id="doseDescription"></div>
+                    </div>
+                    <div class="result-card blue">
+                        <div class="result-label">Hora Sugerida</div>
+                        <div class="result-value" id="suggestedTime">--:--</div>
+                        <div class="result-subtitle">Momento óptimo para consumir</div>
+                    </div>
+                </div>
+
+                <div id="windowBox" class="window-box">
+                    <h3>Ventana de Consumo Segura</h3>
+                    <div class="window-item">
+                        <div class="icon-circle icon-green"></div>
+                        <div>
+                            <strong>Horario permitido:</strong> <span id="allowedWindow">--:-- - --:--</span>
+                        </div>
+                    </div>
+                    <div class="window-item">
+                        <div class="icon-circle icon-amber"></div>
+                        <div>
+                            <strong>Ventana óptima:</strong> <span id="optimalWindow">--:-- - --:--</span>
+                        </div>
+                    </div>
+                    <div class="window-item">
+                        <div class="icon-circle icon-red"></div>
+                        <div>
+                            <strong>No consumir después de:</strong> <span id="latestTime">--:--</span>
+                        </div>
+                    </div>
+                    <div class="alert" id="warningBox" style="margin-top: 16px;">
+                        <div id="warningText"></div>
+                        <div style="font-size: 12px; margin-top: 4px;">
+                            A mayor dosis de cafeína, más temprano en el día debe consumirse para no afectar tu sueño
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert alert-purple">
+                    <strong>Vida Media de la Cafeína: 5.7 horas</strong><br><br>
+                    <p>La vida media de la cafeína es el tiempo que tarda tu cuerpo en eliminar la mitad de la cafeína consumida. Con <span id="caffeineInfo">0mg</span>:</p>
+                    <div style="background: white; padding: 12px; border-radius: 8px; margin-top: 12px;">
+                        <div style="margin-bottom: 4px;">
+                            <strong>Después de 24 horas:</strong> <span id="caffeine24h">0mg (0%)</span> aún en tu cuerpo
+                        </div>
+                        <div>
+                            <strong>Después de 42 horas:</strong> <span id="caffeine42h">0mg (0%)</span> aún en tu cuerpo
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timeline">
+                    <h3>Cronología del Efecto para <span id="timelineTime">--:--</span></h3>
+                    <div class="timeline-item">
+                        <div class="timeline-dot icon-green"></div>
+                        <div>
+                            <strong>Hora de consumo sugerida</strong><br>
+                            <span id="consumeTime">--:--</span>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot" style="background: #f59e0b;"></div>
+                        <div>
+                            <strong>Pico máximo de efectividad</strong><br>
+                            <span id="peakTime">--:--</span> - Concentración máxima en sangre
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot" style="background: #3b82f6;"></div>
+                        <div>
+                            <strong>Duración del efecto</strong><br>
+                            Hasta aproximadamente las <span id="effectEndTime">--:--</span> (3-4 horas)
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn-primary btn-success" onclick="addCurrentDose()">
+                    Agregar esta dosis al gráfico de acumulación
+                </button>
+            </div>
+
+            <div class="card">
+                <h2>Gráfico de Acumulación de Cafeína</h2>
+                <p class="description">
+                    Visualiza cómo se acumula la cafeína en tu cuerpo con múltiples dosis. Agrega diferentes consumos para ver el efecto combinado durante 48 horas.
+                </p>
+
+                <div class="custom-dose-form">
+                    <h3>Agregar Dosis Personalizada</h3>
+                    <div class="custom-dose-grid">
+                        <div>
+                            <label>Cantidad de cafeína (mg)</label>
+                            <input type="number" id="customCaffeine" min="0" max="400" placeholder="Ej: 100">
+                        </div>
+                        <div>
+                            <label>Hora de consumo</label>
+                            <input type="time" id="customTime">
+                        </div>
+                        <div>
+                            <button class="btn-primary" onclick="addCustomDose()">Agregar</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <h3>Dosis agregadas:</h3>
+                    <div id="dosesList">
+                        <p style="color: #6b7280; font-style: italic; font-size: 14px;">No hay dosis agregadas. Calcula una dosis arriba y agrégala al gráfico.</p>
+                    </div>
+                </div>
+
+                <div id="chartSection" class="hidden">
+                    <div id="timeToLow" class="alert alert-blue hidden">
+                        <strong>⏱️ Tiempo hasta cafeína baja (&lt;2mg, equivalente a té descafeinado):</strong><br>
+                        <span id="timeToLowValue" style="font-size: 18px;">0 horas</span> desde la primera dosis
+                    </div>
+
+                    <div class="chart-container">
+                        <canvas id="caffeineChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="alert alert-blue">
+                    <strong>📚 Basado en evidencia científica</strong>
+                    <ul style="margin-top: 12px;">
+                        <li>Vida media de cafeína: 5.7 horas en promedio</li>
+                        <li>Dosis según estudios: 1-6 mg/kg según objetivo</li>
+                        <li>Límite diario seguro: 400mg (EFSA)</li>
+                        <li>Ventana óptima: 2-5h después de despertar (cortisol bajo)</li>
+                        <li>Dosis altas requieren más tiempo antes de dormir</li>
+                        <li>La cafeína se acumula con consumo diario regular</li>
+                        <li>Toma más de 42 horas reducir una dosis a &lt;1%</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const HALF_LIFE = 5.7;
+        const LOW_THRESHOLD = 2;
+        
+        let currentGoal = 'cognitive';
+        let currentTolerance = 'medium';
+        let currentResult = null;
+        let doses = [];
+        let chart = null;
+
+        // Event listeners para botones
+        document.querySelectorAll('[data-goal]').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('[data-goal]').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentGoal = this.dataset.goal;
+            });
+        });
+
+        document.querySelectorAll('[data-tolerance]').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('[data-tolerance]').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentTolerance = this.dataset.tolerance;
+            });
+        });
+
+        function timeToDecimal(timeString) {
+            const [hours, minutes] = timeString.split(':').map(Number);
+            return hours + minutes / 60;
+        }
+
+        function decimalToTime(decimal) {
+            let hours = Math.floor(decimal);
+            let minutes = Math.round((decimal - hours) * 60);
+            
+            if (minutes === 60) {
+                hours += 1;
+                minutes = 0;
+            }
+            
+            if (hours >= 24) {
+                hours = hours % 24;
+            }
+            
+            return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
+        }
+
+        function calculateCaffeineAtTime(initialDose, hoursElapsed) {
+            return initialDose * Math.pow(0.5, hoursElapsed / HALF_LIFE);
+        }
+
+        function calculateOptimalWindow(caffeineAmount, sleepTimeStr, wakeTimeStr) {
+            const sleepDecimal = timeToDecimal(sleepTimeStr);
+            const wakeDecimal = timeToDecimal(wakeTimeStr);
+            
+            let hoursBeforeSleep;
+            if (caffeineAmount >= 300) {
+                hoursBeforeSleep = 10;
+            } else if (caffeineAmount >= 200) {
+                hoursBeforeSleep = 8;
+            } else if (caffeineAmount >= 100) {
+                hoursBeforeSleep = 6;
+            } else {
+                hoursBeforeSleep = 5;
+            }
+
+            let latestSafeTime = sleepDecimal - hoursBeforeSleep;
+            if (latestSafeTime < 0) latestSafeTime += 24;
+
+            let earliestTime = wakeDecimal + 1;
+            if (earliestTime >= 24) earliestTime -= 24;
+
+            let optimalStart = wakeDecimal + 2;
+            let optimalEnd = wakeDecimal + 5;
+            if (optimalStart >= 24) optimalStart -= 24;
+            if (optimalEnd >= 24) optimalEnd -= 24;
+
+            if (optimalEnd > latestSafeTime && optimalStart < latestSafeTime) {
+                optimalEnd = latestSafeTime;
+            }
+
+            if (optimalStart > latestSafeTime) {
+                optimalStart = earliestTime;
+                optimalEnd = latestSafeTime;
+            }
+
+            return {
+                earliestTime: decimalToTime(earliestTime),
+                latestSafeTime: decimalToTime(latestSafeTime),
+                optimalStart: decimalToTime(optimalStart),
+                optimalEnd: decimalToTime(optimalEnd),
+                hoursBeforeSleep,
+                warningLevel: caffeineAmount >= 200 ? 'high' : caffeineAmount >= 100 ? 'medium' : 'low'
+            };
+        }
+
+        function calculateCaffeine() {
+            const weight = parseFloat(document.getElementById('weight').value);
+            const sleepTime = document.getElementById('sleepTime').value;
+            const wakeTime = document.getElementById('wakeTime').value;
+
+            if (!weight || weight < 40 || weight > 150) {
+                alert('Por favor ingresa un peso válido entre 40 y 150 kg');
+                return;
+            }
+
+            let doseMgPerKg;
+            let description;
+
+            if (currentGoal === 'cognitive') {
+                doseMgPerKg = currentTolerance === 'low' ? 1 : currentTolerance === 'medium' ? 2 : 2.5;
+                description = 'Rendimiento cognitivo y concentración';
+            } else if (currentGoal === 'sport') {
+                doseMgPerKg = currentTolerance === 'low' ? 2 : currentTolerance === 'medium' ? 4 : 5;
+                description = 'Rendimiento deportivo';
+            } else {
+                doseMgPerKg = currentTolerance === 'low' ? 0.5 : currentTolerance === 'medium' ? 1 : 1.5;
+                description = 'Alerta moderada';
+            }
+
+            const totalCaffeine = Math.round(weight * doseMgPerKg);
+            const dailyLimit = 400;
+            const adjustedCaffeine = Math.min(totalCaffeine, dailyLimit);
+            const isLimited = adjustedCaffeine < totalCaffeine;
+
+            const coffeeEquivalent = (adjustedCaffeine / 95).toFixed(1);
+
+            const window = calculateOptimalWindow(adjustedCaffeine, sleepTime, wakeTime);
+
+            const optimalStartDecimal = timeToDecimal(window.optimalStart);
+            const optimalEndDecimal = timeToDecimal(window.optimalEnd);
+            let midPoint = (optimalStartDecimal + optimalEndDecimal) / 2;
+            if (optimalEndDecimal < optimalStartDecimal) {
+                midPoint = (optimalStartDecimal + (optimalEndDecimal + 24)) / 2;
+                if (midPoint >= 24) midPoint -= 24;
+            }
+            const suggestedTime = decimalToTime(midPoint);
+
+            let peakDecimal = midPoint + 1;
+            if (peakDecimal >= 24) peakDecimal -= 24;
+            const peakTime = decimalToTime(peakDecimal);
+
+            let effectEndDecimal = midPoint + 4;
+            if (effectEndDecimal >= 24) effectEndDecimal -= 24;
+            const effectEndTime = decimalToTime(effectEndDecimal);
+
+            const caffeineAt24h = calculateCaffeineAtTime(adjustedCaffeine, 24);
+            const percentAt24h = ((caffeineAt24h / adjustedCaffeine) * 100).toFixed(1);
+            const caffeineAt42h = calculateCaffeineAtTime(adjustedCaffeine, 42);
+            const percentAt42h = ((caffeineAt42h / adjustedCaffeine) * 100).toFixed(1);
+
+            currentResult = {
+                caffeine: adjustedCaffeine,
+                originalCaffeine: totalCaffeine,
+                isLimited,
+                coffeeEquivalent,
+                description,
+                window,
+                suggestedTime,
+                peakTime,
+                effectEndTime,
+                caffeineAt24h: caffeineAt24h.toFixed(1),
+                percentAt24h,
+                caffeineAt42h: caffeineAt42h.toFixed(1),
+                percentAt42h
+            };
+
+            displayResults();
+        }
+
+        function displayResults() {
+            const result = currentResult;
+            
+            document.getElementById('results').classList.remove('hidden');
+            
+            // Mostrar alerta de límite
+            if (result.isLimited) {
+                document.getElementById('limitAlert').classList.remove('hidden');
+            } else {
+                document.getElementById('limitAlert').classList.add('hidden');
+            }
+
+            // Dosis recomendada
+            document.getElementById('doseAmount').textContent = `${result.caffeine} mg`;
+            document.getElementById('doseEquivalent').textContent = `≈ ${result.coffeeEquivalent} tazas de café`;
+            document.getElementById('doseDescription').textContent = result.description;
+
+            // Hora sugerida
+            document.getElementById('suggestedTime').textContent = result.suggestedTime;
+
+            // Ventana de consumo
+            document.getElementById('allowedWindow').textContent = 
+                `${result.window.earliestTime} - ${result.window.latestSafeTime}`;
+            document.getElementById('optimalWindow').textContent = 
+                `${result.window.optimalStart} - ${result.window.optimalEnd}`;
+            document.getElementById('latestTime').textContent = result.window.latestSafeTime;
+
+            // Estilo del warning box
+            const warningBox = document.getElementById('warningBox');
+            const windowBox = document.getElementById('windowBox');
+            
+            if (result.window.warningLevel === 'high') {
+                warningBox.className = 'alert alert-red';
+                windowBox.style.borderColor = '#fca5a5';
+                windowBox.style.background = '#fee2e2';
+                document.getElementById('warningText').innerHTML = 
+                    `⚠️ Dosis Alta - Requiere ${result.window.hoursBeforeSleep}h antes de dormir`;
+            } else if (result.window.warningLevel === 'medium') {
+                warningBox.className = 'alert alert-yellow';
+                windowBox.style.borderColor = '#fcd34d';
+                windowBox.style.background = '#fef3c7';
+                document.getElementById('warningText').innerHTML = 
+                    `⚡ Dosis Media - Requiere ${result.window.hoursBeforeSleep}h antes de dormir`;
+            } else {
+                warningBox.className = 'alert alert-green';
+                windowBox.style.borderColor = '#6ee7b7';
+                windowBox.style.background = '#d1fae5';
+                document.getElementById('warningText').innerHTML = 
+                    `✓ Dosis Baja - Requiere ${result.window.hoursBeforeSleep}h antes de dormir`;
+            }
+
+            // Vida media
+            document.getElementById('caffeineInfo').textContent = `${result.caffeine}mg`;
+            document.getElementById('caffeine24h').textContent = 
+                `${result.caffeineAt24h}mg (${result.percentAt24h}%)`;
+            document.getElementById('caffeine42h').textContent = 
+                `${result.caffeineAt42h}mg (${result.percentAt42h}%)`;
+
+            // Cronología
+            document.getElementById('timelineTime').textContent = result.suggestedTime;
+            document.getElementById('consumeTime').textContent = result.suggestedTime;
+            document.getElementById('peakTime').textContent = result.peakTime;
+            document.getElementById('effectEndTime').textContent = result.effectEndTime;
+
+            // Scroll suave a resultados
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function addCurrentDose() {
+            if (!currentResult) return;
+            addDose(currentResult.caffeine, currentResult.suggestedTime);
+        }
+
+        function addCustomDose() {
+            const caffeine = parseFloat(document.getElementById('customCaffeine').value);
+            const time = document.getElementById('customTime').value;
+
+            if (!caffeine || caffeine <= 0 || caffeine > 400) {
+                alert('Por favor ingresa una cantidad válida de cafeína (1-400mg)');
+                return;
+            }
+            if (!time) {
+                alert('Por favor selecciona una hora');
+                return;
+            }
+
+            addDose(caffeine, time);
+            document.getElementById('customCaffeine').value = '';
+            document.getElementById('customTime').value = '';
+        }
+
+        function addDose(amount, timeString) {
+            const [hours, minutes] = timeString.split(':').map(Number);
+            const hourDecimal = hours + minutes / 60;
+
+            doses.push({
+                id: Date.now(),
+                amount: amount,
+                hour: hourDecimal,
+                timeString: timeString
+            });
+
+            updateDosesList();
+            updateChart();
+        }
+
+        function removeDose(id) {
+            doses = doses.filter(d => d.id !== id);
+            updateDosesList();
+            if (doses.length === 0) {
+                document.getElementById('chartSection').classList.add('hidden');
+            } else {
+                updateChart();
+            }
+        }
+
+        function updateDosesList() {
+            const list = document.getElementById('dosesList');
+            
+            if (doses.length === 0) {
+                list.innerHTML = '<p style="color: #6b7280; font-style: italic; font-size: 14px;">No hay dosis agregadas. Calcula una dosis arriba y agrégala al gráfico.</p>';
+                return;
+            }
+
+            list.innerHTML = doses.map(dose => `
+                <div class="dose-item">
+                    <div>
+                        <strong style="color: #92400e;">${dose.amount}mg</strong>
+                        <span style="color: #6b7280;"> a las ${dose.timeString}</span>
+                    </div>
+                    <button class="btn-delete" onclick="removeDose(${dose.id})">Eliminar</button>
+                </div>
+            `).join('');
+        }
+
+        function updateChart() {
+            if (doses.length === 0) return;
+
+            document.getElementById('chartSection').classList.remove('hidden');
+
+            const sortedDoses = [...doses].sort((a, b) => a.hour - b.hour);
+            const startHour = sortedDoses[0].hour;
+
+            const data = [];
+            const labels = [];
+            let timeToLow = null;
+
+            for (let h = 0; h <= 48; h += 0.5) {
+                const currentHour = startHour + h;
+                let totalCaffeine = 0;
+
+                doses.forEach(dose => {
+                    const hoursSinceDose = currentHour - dose.hour;
+                    if (hoursSinceDose >= 0) {
+                        totalCaffeine += calculateCaffeineAtTime(dose.amount, hoursSinceDose);
+                    }
+                });
+
+                data.push(totalCaffeine);
+                labels.push(h.toFixed(1));
+
+                if (timeToLow === null && totalCaffeine < LOW_THRESHOLD && totalCaffeine > 0) {
+                    timeToLow = h;
+                }
+            }
+
+            // Mostrar tiempo hasta cafeína baja
+            if (timeToLow !== null) {
+                document.getElementById('timeToLow').classList.remove('hidden');
+                document.getElementById('timeToLowValue').textContent = `${timeToLow.toFixed(1)} horas`;
+            } else {
+                document.getElementById('timeToLow').classList.add('hidden');
+            }
+
+            // Crear o actualizar gráfico
+            const ctx = document.getElementById('caffeineChart').getContext('2d');
+
+            if (chart) {
+                chart.destroy();
+            }
+
+            chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Cafeína total (mg)',
+                        data: data,
+                        borderColor: '#d97706',
+                        backgroundColor: 'rgba(217, 119, 6, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.4,
+                        pointRadius: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            display: true
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `Cafeína: ${context.parsed.y.toFixed(1)} mg`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Horas desde primera dosis'
+                            },
+                            ticks: {
+                                maxTicksLimit: 20
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Cafeína (mg)'
+                            },
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
